@@ -405,7 +405,6 @@ class Ui_MainWindow(object):
         self.RawDataCheckBox = QCheckBox(self.ExportInteractionBox)
         self.RawDataCheckBox.setObjectName(u"RawDataCheckBox")
         font4 = QFont()
-        font4.setPointSize(15)
         font4.setBold(False)
         self.RawDataCheckBox.setFont(font4)
 

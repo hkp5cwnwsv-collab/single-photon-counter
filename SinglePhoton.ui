@@ -769,7 +769,6 @@ QTableWidget::item:selected:!active { background: #cfe3ff; color: black; }</stri
                    <widget class="QCheckBox" name="RawDataCheckBox">
                     <property name="font">
                      <font>
-                      <pointsize>15</pointsize>
                       <bold>false</bold>
                      </font>
                     </property>
