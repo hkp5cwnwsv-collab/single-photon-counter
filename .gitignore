@@ -1,0 +1,27 @@
+# Files Git should never upload
+
+# Python virtual environments
+.venv/
+venv/
+
+# Your local copy of the pyS15 library (people install it with requirements.txt instead)
+pyS15/
+
+# Python's cache files
+__pycache__/
+*.pyc
+
+# PyInstaller build output (finished apps go on the Releases page instead)
+build/
+dist/
+*.spec
+
+# Data files, in case any end up in this folder
+*.csv
+
+# macOS and Windows system files
+.DS_Store
+Thumbs.db
+
+# Editor settings
+.vscode/
