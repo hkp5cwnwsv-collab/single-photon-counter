@@ -702,7 +702,7 @@ QTableWidget::item:selected:!active { background: #cfe3ff; color: black; }</stri
               <property name="layoutDirection">
                <enum>Qt::LayoutDirection::LeftToRight</enum>
               </property>
-              <layout class="QVBoxLayout" name="verticalLayout_4" stretch="0,1">
+              <layout class="QVBoxLayout" name="verticalLayout_4" stretch="0">
                <property name="spacing">
                 <number>0</number>
                </property>
@@ -720,11 +720,23 @@ QTableWidget::item:selected:!active { background: #cfe3ff; color: black; }</stri
                </property>
                <item>
                 <widget class="QGroupBox" name="ExportInteractionBox">
+                 <property name="font">
+                  <font>
+                   <pointsize>15</pointsize>
+                   <bold>true</bold>
+                  </font>
+                 </property>
+                 <property name="styleSheet">
+                  <string notr="true">QGroupBox#ExportInteractionBox {
+    font-size: 15pt;
+    font-weight: bold;
+}</string>
+                 </property>
                  <property name="title">
-                  <string/>
+                  <string>Export Options</string>
                  </property>
                  <property name="alignment">
-                  <set>Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
+                  <set>Qt::AlignmentFlag::AlignHCenter|Qt::AlignmentFlag::AlignTop</set>
                  </property>
                  <layout class="QVBoxLayout" name="verticalLayout_3">
                   <property name="leftMargin">
@@ -742,7 +754,7 @@ QTableWidget::item:selected:!active { background: #cfe3ff; color: black; }</stri
                   <item>
                    <widget class="QCheckBox" name="RepeatContinouslyCheckBox">
                     <property name="text">
-                     <string>Repeat Continously (ignores number of runs)</string>
+                     <string>Repeat Continuously (ignores number of runs)</string>
                     </property>
                    </widget>
                   </item>
@@ -755,6 +767,12 @@ QTableWidget::item:selected:!active { background: #cfe3ff; color: black; }</stri
                   </item>
                   <item>
                    <widget class="QCheckBox" name="RawDataCheckBox">
+                    <property name="font">
+                     <font>
+                      <pointsize>15</pointsize>
+                      <bold>false</bold>
+                     </font>
+                    </property>
                     <property name="text">
                      <string>Save Raw Data to CSV</string>
                     </property>
@@ -779,34 +797,6 @@ QTableWidget::item:selected:!active { background: #cfe3ff; color: black; }</stri
                    </layout>
                   </item>
                  </layout>
-                </widget>
-               </item>
-               <item>
-                <widget class="QLabel" name="ExportOptionsLabel">
-                 <property name="baseSize">
-                  <size>
-                   <width>0</width>
-                   <height>0</height>
-                  </size>
-                 </property>
-                 <property name="font">
-                  <font>
-                   <pointsize>15</pointsize>
-                   <bold>true</bold>
-                  </font>
-                 </property>
-                 <property name="layoutDirection">
-                  <enum>Qt::LayoutDirection::LeftToRight</enum>
-                 </property>
-                 <property name="text">
-                  <string>Export Options</string>
-                 </property>
-                 <property name="alignment">
-                  <set>Qt::AlignmentFlag::AlignHCenter|Qt::AlignmentFlag::AlignTop</set>
-                 </property>
-                 <property name="indent">
-                  <number>0</number>
-                 </property>
                 </widget>
                </item>
               </layout>

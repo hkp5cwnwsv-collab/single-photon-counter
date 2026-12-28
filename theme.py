@@ -31,7 +31,7 @@ QGroupBox::title {{
     color: {TEXT};
 }}
 QGroupBox#SecondFullControlPannel {{ background: transparent; border: none; margin-top: 0; padding: 0; }}
-QGroupBox#ExportInteractionBox {{ margin-top: 0; }}
+
 
 /* Buttons */
 QPushButton {{
@@ -84,7 +84,6 @@ QSpinBox:disabled, QDoubleSpinBox:disabled, QComboBox:disabled {{ color: #a7aeb6
 QComboBox QAbstractItemView {{ border: 1px solid {BORDER}; selection-background-color: {ACCENT}; selection-color: white; }}
 
 QLabel {{ font-weight: normal; }}
-QLabel#ExportOptionsLabel {{ font-weight: bold; }} /* a heading, so keep it bold like the panel titles */
 QCheckBox {{ spacing: 8px; font-weight: normal; }}
 
 /* Checkboxes: a bigger box with a dark outline so it stands out, blue on hover, solid blue with a tick when checked */

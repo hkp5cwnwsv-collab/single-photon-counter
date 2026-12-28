@@ -383,7 +383,12 @@ class Ui_MainWindow(object):
         self.verticalLayout_4.setContentsMargins(0, 0, 0, 0)
         self.ExportInteractionBox = QGroupBox(self.ExportOptionsPannel)
         self.ExportInteractionBox.setObjectName(u"ExportInteractionBox")
-        self.ExportInteractionBox.setAlignment(Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignTop)
+        self.ExportInteractionBox.setFont(font)
+        self.ExportInteractionBox.setStyleSheet(u"QGroupBox#ExportInteractionBox {\n"
+"    font-size: 15pt;\n"
+"    font-weight: bold;\n"
+"}")
+        self.ExportInteractionBox.setAlignment(Qt.AlignmentFlag.AlignHCenter|Qt.AlignmentFlag.AlignTop)
         self.verticalLayout_3 = QVBoxLayout(self.ExportInteractionBox)
         self.verticalLayout_3.setObjectName(u"verticalLayout_3")
         self.verticalLayout_3.setContentsMargins(0, 0, 0, 0)
@@ -399,6 +404,10 @@ class Ui_MainWindow(object):
 
         self.RawDataCheckBox = QCheckBox(self.ExportInteractionBox)
         self.RawDataCheckBox.setObjectName(u"RawDataCheckBox")
+        font4 = QFont()
+        font4.setPointSize(15)
+        font4.setBold(False)
+        self.RawDataCheckBox.setFont(font4)
 
         self.verticalLayout_3.addWidget(self.RawDataCheckBox)
 
@@ -420,17 +429,6 @@ class Ui_MainWindow(object):
 
         self.verticalLayout_4.addWidget(self.ExportInteractionBox)
 
-        self.ExportOptionsLabel = QLabel(self.ExportOptionsPannel)
-        self.ExportOptionsLabel.setObjectName(u"ExportOptionsLabel")
-        self.ExportOptionsLabel.setBaseSize(QSize(0, 0))
-        self.ExportOptionsLabel.setFont(font)
-        self.ExportOptionsLabel.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
-        self.ExportOptionsLabel.setAlignment(Qt.AlignmentFlag.AlignHCenter|Qt.AlignmentFlag.AlignTop)
-        self.ExportOptionsLabel.setIndent(0)
-
-        self.verticalLayout_4.addWidget(self.ExportOptionsLabel)
-
-        self.verticalLayout_4.setStretch(1, 1)
 
         self.BellAndExportPannels.addWidget(self.ExportOptionsPannel, 2, 0, 1, 1)
 
@@ -555,12 +553,11 @@ class Ui_MainWindow(object):
         self.NextMeasurementPushButton.setText(QCoreApplication.translate("MainWindow", u"Next Measurement", None))
         self.AverageRunsCheckBox.setText(QCoreApplication.translate("MainWindow", u"CSV Run Averaging", None))
         self.ExportWaveCheckBox.setText(QCoreApplication.translate("MainWindow", u"Export Wave Plate Angles", None))
-        self.ExportInteractionBox.setTitle("")
-        self.RepeatContinouslyCheckBox.setText(QCoreApplication.translate("MainWindow", u"Repeat Continously (ignores number of runs)", None))
+        self.ExportInteractionBox.setTitle(QCoreApplication.translate("MainWindow", u"Export Options", None))
+        self.RepeatContinouslyCheckBox.setText(QCoreApplication.translate("MainWindow", u"Repeat Continuously (ignores number of runs)", None))
         self.CoincidencesCheckBox.setText(QCoreApplication.translate("MainWindow", u"Save Coincidences to CSV", None))
         self.RawDataCheckBox.setText(QCoreApplication.translate("MainWindow", u"Save Raw Data to CSV", None))
         self.StopPushButton.setText(QCoreApplication.translate("MainWindow", u"Stop", None))
         self.StartPushButton.setText(QCoreApplication.translate("MainWindow", u"Start", None))
-        self.ExportOptionsLabel.setText(QCoreApplication.translate("MainWindow", u"Export Options", None))
     # retranslateUi
 
