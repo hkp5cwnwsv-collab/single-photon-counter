@@ -1,0 +1,23 @@
+"""Settings used across the app: the device, detector names, coincidence group presets,
+where files are saved, plot colors, and the demo mode switch."""
+from pathlib import Path
+
+from PySide6.QtCore import QStandardPaths
+
+Device_Path = None #None = find the timestamp unit automatically (works on macOS and Windows); or put its address here, e.g. "/dev/cu.usbmodem14101" or "COM3"
+Detectors = ["A", "B", "A'","B'"]
+G2CoincidenceGroups = ("A B", "A B B'", "A B'", "B B'") #Coincidence groups needed for g(2) experiment 
+BellCoincidenceGroups = ("A B", "A' B", "A B'", "A' B'") #Coincidence groups needed for Bell's Inequality experiment 
+TimingPairs = ("A B", "A B'", "A' B", "A' B'", "A A'", "B B'") #pairs the arrival time plot can show (right-click it to choose)
+
+Save_Folder = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DocumentsLocation)) / "Coincidence Data"
+Save_Folder.mkdir(parents=True, exist_ok=True)
+
+#Plot colors
+BAR_COLOR = "#257de0"
+LINE_COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+INK = "#191919" #title and value label color
+MUTED = "#666666" #axis, tick marks, boarders color
+
+
+DEMO_MODE = True #True = make up data instead of using the timestamp unit. Set to False for real measurements!
