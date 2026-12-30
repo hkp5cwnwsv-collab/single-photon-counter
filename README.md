@@ -184,7 +184,7 @@ The window in the file name is the **total** window width in ns (2 × the ± set
 | Coincidence Window(s) | Total window width in **seconds** (±5 ns → `1e-08`) |
 | A HWP Angle(deg), B HWP Angle(deg) | Only when *Export Wave Plate Angles* is ticked |
 | A, B, A', B' | Singles counts for each detector |
-| *one column per group* | Coincidence counts, in table order (left to right, top to bottom) |
+| *one column per group* | Coincidence counts, in table order (top to bottom), left to right |
 
 Counts are totals per run, not rates. Divide by the collection time to get counts per second.
 Averaged values are rounded to 3 decimal places.
@@ -229,15 +229,14 @@ it should sit inside the shaded window.
 | `SinglePhotonCode.py` | Starts the app. Run this file |
 | `theme.py` | Colors and styling (optional) |
 | `requirements.txt` | Exact package versions to install |
-
-| `photon_counter/analysis.py` | Counting singles and coincidences, arrival-time histogram |
-| `photon_counter/config.py` | Settings: device, detectors, group presets, save folder, colors, `DEMO_MODE` |
-| `photon_counter/export.py` | Saving the CSV files |
-| `photon_counter/hardware.py` | TDC1 connection and the background thread that takes runs |
-| `photon_counter/main_window.py` | The window: inputs, Start/Stop/Next Measurement, group table |
-| `photon_counter/plots.py` | Charts, histogram and y-axis rescaling |
-| `photon_counter/readouts.py` | Readout tiles and progress bar |
-| `photon_counter/tooltips.py` | Hover text for every control |
+| `single_photon/analysis.py` | Counting singles and coincidences, arrival-time histogram |
+| `single_photon/config.py` | Settings: device, detectors, group presets, save folder, colors, `DEMO_MODE` |
+| `single_photon/export.py` | Saving the CSV files |
+| `single_photon/hardware.py` | TDC1 connection and the background thread that takes runs |
+| `single_photon/main_window.py` | The window: inputs, Start/Stop/Next Measurement, group table |
+| `single_photon/plots.py` | Charts, histogram and y-axis rescaling |
+| `single_photon/readouts.py` | Readout tiles and progress bar |
+| `single_photon/tooltips.py` | Hover text for every control |
 
 | `extra_features/demo_mode/demo.py` | Fake data for demo mode |
 
