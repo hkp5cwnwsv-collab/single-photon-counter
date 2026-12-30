@@ -13,7 +13,12 @@ def new_file_path(settings, kind, stamp):
     name = f"Number_Of_Runs_{settings['runs']}_Collection_Time_{settings['seconds']:g}_Window_Time(ns)_{2*settings['window']}"
     if config.DEMO_MODE: #so fake data files can't be mixed up with real ones
         name = "DEMO_" + name
-    return config.Save_Folder / f"{name}_{kind}_{stamp}.csv"
+    path = config.Save_Folder / f"{name}_{kind}_{stamp}.csv"
+    copy = 2
+    while path.exists(): #two measurements started within a second get numbered _2, _3 etc
+        path = config.Save_Folder / f"{name}_{kind}_{stamp}_{copy}.csv"
+        copy += 1
+    return path
 
 #Adds one row per detection in time order to the raw data CSV 
 def save_detection_times(path, measurement, run_number, times, patterns, channel_of):

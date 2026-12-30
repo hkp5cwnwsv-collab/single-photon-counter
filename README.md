@@ -31,6 +31,7 @@ Runs on macOS and Windows.
 - **Bell experiment tools**: record the A and B half-wave plate angles with each measurement,
   and use **Next Measurement** to add the next angle setting to the same file.
 - **Demo mode**: generates realistic fake data, so you can try the app without the hardware.
+- **Built in tool tip**: Explains what each button does and how it interacts with other features.
 
 ## Hardware
 
@@ -99,7 +100,7 @@ xattr -cr "/Applications/Single Photon Counter.app"
 
 ## Trying it without the hardware (demo mode)
 
-Open `SinglePhotonCode.py` and set:
+Open `single_photon/config.py` and set:
 
 ```python
 DEMO_MODE = True
@@ -225,11 +226,34 @@ it should sit inside the shaded window.
 
 | File | What it is |
 |---|---|
-| `SinglePhotonCode.py` | The program. Run this file |
-| `ui_SinglePhoton.py` | Window layout, generated from `SinglePhoton.ui`. Don't edit it by hand |
-| `SinglePhoton.ui` | Qt Designer file for the window layout |
+| `SinglePhotonCode.py` | Starts the app. Run this file |
 | `theme.py` | Colors and styling (optional) |
 | `requirements.txt` | Exact package versions to install |
+
+| `photon_counter/analysis.py` | Counting singles and coincidences, arrival-time histogram |
+| `photon_counter/config.py` | Settings: device, detectors, group presets, save folder, colors, `DEMO_MODE` |
+| `photon_counter/export.py` | Saving the CSV files |
+| `photon_counter/hardware.py` | TDC1 connection and the background thread that takes runs |
+| `photon_counter/main_window.py` | The window: inputs, Start/Stop/Next Measurement, group table |
+| `photon_counter/plots.py` | Charts, histogram and y-axis rescaling |
+| `photon_counter/readouts.py` | Readout tiles and progress bar |
+| `photon_counter/tooltips.py` | Hover text for every control |
+
+| `extra_features/demo_mode/demo.py` | Fake data for demo mode |
+
+| `extra_features/automation/controls.py` | Fake data for demo mode |
+| `extra_features/automation/remote.py` | Fake data for demo mode |
+| `extra_features/automation/client_and_example/photon_counter_client.py` | Fake data for demo mode |
+
+
+
+
+
+
+| `ui_SinglePhoton.py` | Window layout, generated from `SinglePhoton.ui`. Don't edit it by hand |
+| `SinglePhoton.ui` | Qt Designer file for the window layout |
+
+
 
 ### Changing settings
 

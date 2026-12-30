@@ -8,7 +8,7 @@ from PySide6.QtCore import QThread, Signal
 from single_photon import config
 from single_photon.analysis import analyze
 from single_photon.export import save_detection_times
-from extra_features.demo import fake_timestamps
+from extra_features.demo_mode.demo import fake_timestamps
 
 #------------------------------------------------------------
 #Detector Class/Thread

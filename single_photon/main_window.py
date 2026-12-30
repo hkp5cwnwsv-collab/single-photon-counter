@@ -12,14 +12,15 @@ from single_photon.export import average_counts, new_file_path, save_counts_row
 from single_photon.hardware import AcquisitionThread, TimestampUnit
 from single_photon.plots import PlotsMixin
 from single_photon.readouts import ReadoutsMixin
+from extra_features.automation.remote import RemoteMixin
 from single_photon.tooltips import TIMING_PLOT_TOOLTIP, TOOLTIPS
 from ui_windows.ui_singlephoton import Ui_MainWindow #in the main folder, made from SinglePhoton.ui
 
 #------------------------------------------------------------
 #Main UI Class 
 #------------------------------------------------------------
-#The plotting methods (plots.py) and readout tile methods (readouts.py) are inherited from the two Mixin classes
-class MainWindow(PlotsMixin, ReadoutsMixin, QMainWindow):
+#The plotting methods (plots.py) and readout tile methods (readouts.py), and remote control (remote.py) are inherited from the Mixin classes
+class MainWindow(PlotsMixin, ReadoutsMixin, RemoteMixin, QMainWindow):
     def __init__(self):
         super().__init__()
         self.ui = Ui_MainWindow()
@@ -40,6 +41,7 @@ class MainWindow(PlotsMixin, ReadoutsMixin, QMainWindow):
         self.history = [] #every run since Start, for line charts
         self.last_data = None #raw data of last run, so it can be recounted
         self.last_results = None
+        self.last_run = None #(measurement number, run number) that last_results came from
         self.last_seconds = None #collection time of last run, to get counts/s
         self.singles_tiles = {}
         self.coinc_tiles = {}
@@ -71,7 +73,7 @@ class MainWindow(PlotsMixin, ReadoutsMixin, QMainWindow):
         self.lock_empty_cells()
         self.ui.CoincidenceGroupsSelectionPannel.blockSignals(False)
 
-        #Sets up plot lotcations
+        #Sets up plot locations
         self.coinc_plot = self.ui.plotWidget_2
         self.singles_plot = self.ui.plotWidget_3
         self.timing_plot = self.ui.plotWidget
@@ -99,13 +101,24 @@ class MainWindow(PlotsMixin, ReadoutsMixin, QMainWindow):
 
         self.G2_Setup() #starts with g(2) groups pre-selected 
         self.statusBar().showMessage("Ready")
+        self.start_remote() #lets other programs control the app through remote.py
 
 #---------------------------------------------------------------
 #Reading inputs, starting the code, and controlling the outputs
 #---------------------------------------------------------------
     #send warning message
     def show_problem(self,text):
+        if self.remote_quiet:
+            self.remote_problems.append(text)
+            return
         QMessageBox.warning(self, "Single Photon Counter", text)
+    #asks yes/no question, remote command gets "no" plus the question as its error
+    def ask_yes_no(self,text):
+        if self.remote_quiet:
+            self.remote_problems.append(text)
+            return False
+        reply = QMessageBox.question(self, "Confirm Action", text, QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.No)
+        return reply == QMessageBox.StandardButton.Yes
     #Reads user inputs and sets up data structures 
     def read_inputs(self):
         seconds = self.ui.CollectionTimeSpinBox.value()   
@@ -120,9 +133,8 @@ class MainWindow(PlotsMixin, ReadoutsMixin, QMainWindow):
             hwp = {"A": self.ui.AHalfWavePlateDoubleSpinBox.value(), "B": self.ui.BHalfWavePlateDoubleSpinBox.value()}
         channel_of = {"A": int(self.ui.AComboBox.currentText()), "B": int(self.ui.BComboBox.currentText()),"A'": int(self.ui.APrimeComboBox.currentText()), "B'": int(self.ui.BPrimeComboBox.currentText())}
         if len(set(channel_of.values())) <4:
-            reply = QMessageBox.question(self, "Confirm Action", "Two detectors are set to the same channel. Continue anyway?",  QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,  QMessageBox.StandardButton.No)
-            if reply != QMessageBox.StandardButton.Yes:
-                return None 
+            if not self.ask_yes_no("Two detectors are set to the same channel. Continue anyway?"):
+                return None
         return {"seconds": seconds, "window": window, "runs": runs, "channel_of": channel_of, "groups": list(self.selected_groups),
                 "level": self.ui.SignalTypeComboBox.currentText(), "continuous": self.ui.RepeatContinouslyCheckBox.isChecked(),
                 "save": self.ui.CoincidencesCheckBox.isChecked(), "save_times": self.ui.RawDataCheckBox.isChecked(),
@@ -217,6 +229,7 @@ class MainWindow(PlotsMixin, ReadoutsMixin, QMainWindow):
         times, patterns = result["raw"]
         self.last_data = (times, patterns, s["channel_of"])
         self.last_results = result
+        self.last_run = (self.measurement_number, run_number)
         self.last_seconds = s["seconds"]
         self.history.append({"measurement": self.measurement_number, "singles": result["singles"], "coincidences": result["coincidences"]})
         if s["average"]:
@@ -228,6 +241,7 @@ class MainWindow(PlotsMixin, ReadoutsMixin, QMainWindow):
                 self.error_message = f"Could not save to the CSV file: {e}"
                 self.stop()
         self.redraw_plots()
+        self.remote_run_ended(run_number) 
 
     #message about failed run
     def on_failed(self, message):
@@ -250,6 +264,7 @@ class MainWindow(PlotsMixin, ReadoutsMixin, QMainWindow):
             if s["angles"]:
                 message += "  For new angles, change them and press Next Measurement."
         self.end_measurement(message)
+        self.remote_measurement_ended()
         if self.error_message:
             self.show_problem(self.error_message)
         if self.close_when_done:
@@ -291,6 +306,7 @@ class MainWindow(PlotsMixin, ReadoutsMixin, QMainWindow):
             self.statusBar().showMessage("Finishing the current run, then closing...")
             event.ignore()
             return
+        self.stop_remote()
         self.unit.disconnect()
         event.accept()
 
@@ -320,7 +336,7 @@ class MainWindow(PlotsMixin, ReadoutsMixin, QMainWindow):
     #Automatically updates the selected groups when they change
     def on_group_selection_changed(self): 
         selected_items = self.ui.CoincidenceGroupsSelectionPannel.selectedItems()
-        selected_items = sorted(selected_items, key=lambda item: (item.row(), item.column()))
+        selected_items = sorted(selected_items, key=lambda item: (item.column(), item.row()))
         self.selected_groups = [item.text() for item in selected_items if item.text().strip()]
         self.redraw_last()
 

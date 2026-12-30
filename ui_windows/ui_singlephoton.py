@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'SinglePhoton.ui'
+## Form generated from reading UI file 'singlephoton.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.1
 ##
@@ -294,6 +294,11 @@ class Ui_MainWindow(object):
 
         self.gridLayout.addWidget(self.GraphTypeLabel, 0, 2, 1, 1)
 
+        self.HiddenTabsPushButton = QPushButton(self.DetectorPannel)
+        self.HiddenTabsPushButton.setObjectName(u"HiddenTabsPushButton")
+
+        self.gridLayout.addWidget(self.HiddenTabsPushButton, 4, 3, 1, 1)
+
 
         self.horizontalLayout_2.addWidget(self.DetectorPannel)
 
@@ -547,6 +552,7 @@ class Ui_MainWindow(object):
 
         self.BPrimeLabel.setText(QCoreApplication.translate("MainWindow", u"B'", None))
         self.GraphTypeLabel.setText(QCoreApplication.translate("MainWindow", u"Select Graph Type", None))
+        self.HiddenTabsPushButton.setText(QCoreApplication.translate("MainWindow", u"Extra Features", None))
         self.AHalfWaveLabel.setText(QCoreApplication.translate("MainWindow", u"A Half Wave Plate Angle (deg)", None))
         self.BHalfWaveLabel.setText(QCoreApplication.translate("MainWindow", u"B Half Wave Plate Angle (deg)", None))
         self.NextMeasurementPushButton.setText(QCoreApplication.translate("MainWindow", u"Next Measurement", None))

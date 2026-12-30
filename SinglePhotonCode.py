@@ -19,23 +19,27 @@ Hardware/Lab Setup:
     with additional information at https://people.reed.edu/~beckm/QM/
 
 Files:
-    SinglePhotonCode.py   this file: starts the app
-    ui_SinglePhoton.py    window layout, generated from SinglePhoton.ui with
-                          pyside6-uic SinglePhoton.ui -o ui_SinglePhoton.py
-    theme.py              optional look (colors, buttons, checkboxes)
-    SinglePhoton.ui       Qt editor file that generates ui_SinglePhoton.py
-                          open with pyside6-designer
-    photon_counter/       the program itself:
-        config.py         device, detector names, group presets, save folder, colors, DEMO_MODE
-        analysis.py       counting singles and coincidences, arrival time histogram
-        demo.py           fake data for demo mode
-        hardware.py       TDC1 connection and the background thread that takes runs
-        export.py         saving the CSV files
-        tooltips.py       hover text for every control
-        readouts.py       readout tiles and progress bar
-        plots.py          bar charts, line charts, histogram, y-axis rescaling
-        main_window.py    the window: inputs, Start/Stop/Next Measurement, group table
-
+    SinglePhotonCode.py     this file: starts the app
+    
+    theme.py                optional look (colors, buttons, checkboxes)
+    single_photon/         the program itself:
+        config.py           device, detector names, group presets, save folder, colors, DEMO_MODE
+        analysis.py         counting singles and coincidences, arrival time histogram
+        hardware.py         TDC1 connection and the background thread that takes runs
+        export.py           saving the CSV files
+        tooltips.py         hover text for every control
+        readouts.py         readout tiles and progress bar
+        plots.py            bar charts, line charts, histogram, y-axis rescaling
+        main_window.py      the window: inputs, Start/Stop/Next Measurement, group table
+    extra_features/
+        demo_mode/demo.py   fake data for demo mode
+        automation/         remote control: remote.py (commands), controls.py (names of the settings)
+    ui_windows/             holds all ui files
+        ui_SinglePhoton.py  window layout, generated from SinglePhoton.ui with
+                            pyside6-uic singlephoton.ui -o ui_singlephoton.py
+        SinglePhoton.ui     Qt editor file that generates ui_SinglePhoton.py
+                            open with pyside6-designer
+         
 Usage:
     python SinglePhotonCode.py
     Set DEMO_MODE = False (in photon_counter/config.py) before taking real data. DEMO_MODE is for testing the UI without needing to be connected to the device
@@ -43,7 +47,7 @@ Usage:
 
 Acknowledgments:
     Uses the pyS15 library by S-Fifteen Instruments.
-    Claude (Anthropic) was used for debugging, code validation, and cross platform support.
+    Claude (Anthropic) was used for debugging, code validation, cross platform support, and codebase organization
 
 License:
 MIT License
