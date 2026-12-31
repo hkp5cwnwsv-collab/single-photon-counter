@@ -1,6 +1,6 @@
 """Control the Single Photon Counter app from your own Python scripts.
 
-The app has to be open. This file only uses Python's standard library, so it works with any Python 3,
+The app has to be open, with REMOTE_ENABLED = True in single_photon/config.py. This file only uses Python's standard library, so it works with any Python 3,
 in or out of the app's virtual environment. Put it next to your script (or add this folder to the path), then:
 
     from photon_counter_client import PhotonCounter
@@ -16,8 +16,11 @@ Run this file by itself to type commands by hand:  python photon_counter_client.
 
 import json
 import socket
+from pathlib import Path
 
 DEFAULT_PORT = 50025 #must match REMOTE_PORT in photon_counter/config.py
+TOKEN_FILE = Path.home() / ".single_photon_counter_token" #must match REMOTE_TOKEN_FILE in config
+ 
 
 #raised when app says cmd did not work
 class CounterError(RuntimeError):
@@ -28,9 +31,19 @@ class PhotonCounter:
         try:
             self.sock = socket.create_connection((host,port), timeout=5)
         except OSError:
-            raise CounterError(f"Couldn't connect on port {port}. Is the Single Photon Counter app open?") from None
+            raise CounterError(f"Couldn't connect on port {port}. Is the Single Photon Counter app open, with REMOTE_ENABLED = True in config.py?") from None
         self.sock.settimeout(timeout) #None = wait as long as it takes
         self.reader = self.sock.makefile("r", encoding="utf-8", newline="\n")
+        try:
+            token = TOKEN_FILE.read_text().strip()
+        except OSError:
+            self.close()
+            raise CounterError(f"Couldn't read the token file {TOKEN_FILE}. Is the app running as the same user as this script?") from None
+        try:
+            self.command(f"token {token}") #the app only listens if prog sends this first
+        except CounterError:
+            self.close()
+            raise
 
     #sends one command line and returns the app's reply as a dictionary (without "ok")
     def command(self, text):

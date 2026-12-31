@@ -1,12 +1,14 @@
 # Remote control
 
+Remote control is off until you turn it on: set 'REMOTE_ENABLED = True in `single_photon/config.py`, then restart the app.
+
 While the Single Photon Counter app is open, other programs on the same computer can run it:
 change settings, start and stop measurements, wait for them to finish, and read the results.
 The status bar shows **Remote: port 50025** when this is on.
 
 ## From Python
 
-Copy `photon_counter_client.py` next to your script. It only uses Python's standard library,
+Copy `photon_counter_client.py` next to your script. It reads the token (see below) for you. It only uses Python's standard library,
 so any Python 3 works, inside or outside the app's virtual environment.
 
 ```python
@@ -28,10 +30,14 @@ To try commands by hand, run `python photon_counter_client.py` and type them at 
 
 ## From other programs (MATLAB, LabVIEW, ...)
 
-Open a TCP connection to `127.0.0.1`, port `50025`. Send one command per line, ending with a newline.
+Open a TCP connection to `127.0.0.1`, port `50025`. The first line must be `token`, a space, and the text in the file `.single_photon_counter_token` in your home folder.The app makes a new token each time it opens, so read the time each time you connect. If the token is wrong, the app replies with an error and disconnects. 
+
+After that, send one command per line, ending with a newline.
 Each command gets one line back, written as JSON:
 
 ```
+→ token 0123456789abcdef0123456789abcdef
+← {"ok": true}
 → set a_hwp_angle 22.5
 ← {"ok": true, "name": "a_hwp_angle", "value": 22.5}
 → set runs 0
@@ -83,5 +89,5 @@ Single words such as `NIM` or `bell` also work without quotes.
   `wait_finished` reports the error and the window also shows it.
 - **You can use the window and a script at the same time.** Everything a script changes shows up in the window.
 - **Only programs on this computer can connect.** The app listens on 127.0.0.1, which other computers can't reach.
-- **To change the port or turn this off,** edit `REMOTE_PORT` or `REMOTE_ENABLED` in `photon_counter/config.py`.
-  If the port is already in use (for example, the app is open twice), the app still works, and the status bar says remote control is off.
+- **Only programs that know the token can send commands.** This keeps out web pages and other users on this computer. It doesn't keep out other programs you run yourself, because they can read the token file too. 
+- **To change the port or turn this off,** edit `REMOTE_PORT` or `REMOTE_ENABLE` in `single_photon/config.py`

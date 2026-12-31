@@ -240,9 +240,9 @@ it should sit inside the shaded window.
 
 | `extra_features/demo_mode/demo.py` | Fake data for demo mode |
 
-| `extra_features/automation/controls.py` | Fake data for demo mode |
-| `extra_features/automation/remote.py` | Fake data for demo mode |
-| `extra_features/automation/client_and_example/photon_counter_client.py` | Fake data for demo mode |
+| `extra_features/automation/controls.py` | sets up controls and data classes for automation |
+| `extra_features/automation/remote.py` | code to let app communicate through terminal |
+| `extra_features/automation/client_and_example/photon_counter_client.py` | communication script that lets other programs talk to the photon counter app|
 
 
 

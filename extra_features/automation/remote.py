@@ -1,4 +1,6 @@
 import json
+import os
+import secrets
 
 from PySide6.QtCore import QTimer
 from PySide6.QtNetwork import QHostAddress, QTcpServer
@@ -24,6 +26,7 @@ class RemoteMixin:
         self.remote_problems = []
         self.remote_server = None
         self.remote_buffers = {} #connected program texts
+        self.remote_trusted = set() #programs that send right token
         self.remote_waiting_finish = [] #prog wait for measurement end
         self.remote_waiting_run = [] #prog wait for run end
         if not config.REMOTE_ENABLED:
@@ -32,6 +35,12 @@ class RemoteMixin:
         if not server.listen(QHostAddress(QHostAddress.SpecialAddress.LocalHost), config.REMOTE_PORT):
             self.statusBar().showMessage(f"Remote control is off: port {config.REMOTE_PORT} is already in use. Is the app open twice?")
             return
+        try:
+            self.remote_token = self.make_remote_token()
+        except OSError as e:
+            server.close()
+            self.statusBar().showMessage(f"Remote control is off: couldn't write the token file: {e}")
+            return
         server.newConnection.connect(self.on_remote_connection)
         self.remote_server = server
         label = QLabel(f"Remote: port {config.REMOTE_PORT}")
@@ -39,6 +48,15 @@ class RemoteMixin:
         label.setStyleSheet("color: #666666; padding: 2px 8px;")
         self.statusBar().addPermanentWidget(label)
 
+    #makes a new rand token and saves it where only this user's programs can read it
+    def make_remote_token(self):
+        token = secrets.token_hex(16) #32 random char
+        config.REMOTE_TOKEN_FILE.unlink(missing_ok=True) #so the new file gets the permissions below
+        file = os.open(config.REMOTE_TOKEN_FILE, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600) #0o600 = only the owner can read or write
+        with os.fdopen(file, "w") as f:
+            f.write(token)
+        return token
+    
     #Stop listening and disconnect all prog, called on window close
     def stop_remote(self):
         if self.remote_server is not None:
@@ -58,6 +76,7 @@ class RemoteMixin:
     #prog disconnected 
     def on_remote_gone(self, client):
         self.remote_buffers.pop(client, None)
+        self.remote_trusted.discard(client)
         for waiting in (self.remote_waiting_finish, self.remote_waiting_run):
             if client in waiting:
                 waiting.remove(client)
@@ -71,11 +90,23 @@ class RemoteMixin:
         while b"\n" in self.remote_buffers.get(client, b""):
             line, self.remote_buffers[client] = self.remote_buffers[client].split(b"\n", 1)
             text = line.decode("utf-8", errors="replace").strip()
-            if text:
+            if text and client not in self.remote_trusted: #first line has to be the token 
+                self.check_remote_token(client,text)
+            elif text:
                 reply = self.run_remote_command(client,text)
                 if reply is not WAIT:
                     self.remote_reply(client,reply)
-
+   
+    #right token: trust this prog. Anything else, says why denied and hang up
+    def check_remote_token(self, client, text):
+        if secrets.compare_digest(text.encode("utf-8"), f"token {self.remote_token}".encode("utf-8")): #with == can stop at first wrong letter
+            self.remote_trusted.add(client)
+            self.remote_reply(client, {"ok": True})
+            return
+        self.remote_reply(client, {"ok": False, "error": "Wrong or missing token. The first line must be: token <text in the token file>"})
+        self.remote_buffers.pop(client) #forget the rest so it does not run
+        client.disconnectFromHost()
+    
     #sends a JSON line back
     def remote_reply(self, client, reply):
         if client in self.remote_buffers: #still connected

@@ -30,5 +30,6 @@ DEMO_MODE = True #True = make up data instead of using the timestamp unit. Set t
 #------------------------------------------------------------
 #Remote control (lets other programs on this computer run the app; see remote.py and automation/README.md)
 #------------------------------------------------------------
-REMOTE_ENABLED = True
+REMOTE_ENABLED = False #True = let scripts control the app. Leave False when not using scripts
 REMOTE_PORT = 50025 #any free port from 1024 to 65535; script needs to have matching port to connect
+REMOTE_TOKEN_FILE = Path.home() / ".single_photon_counter_token" #password file for scripts, app writes a new one each time it opens
