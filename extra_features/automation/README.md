@@ -60,7 +60,22 @@ Each command gets one line back, written as JSON:
 | `wait_run` | Replies when the next run ends, with its counts |
 | `last_counts` | The last run's `singles` and `coincidences`, as counts and per second |
 | `histogram` | The last run's arrival time histogram: `dt_ns` (bin centres) and `counts` |
+| `features` | The extra features in this version of the app, whether each is on, and any problems |
+| `feature_on name` / `feature_off name` | Turns an extra feature on or off |
+| `wait_feature name` | Replies when the feature has used all the data it was given, with `last_file`, the last file it saved |
 | `quit` | Closes the app (after the current run, if one is running) |
+
+## Extra features
+A feature's commands and settings only exist while it is on, and start with its name. `help` lists the ones you can use now.
+Features work in the background, so send `wait_feature` after `wait_finished` and before asking for their results:
+```python
+counter.feature_on("running_totals")
+counter.start()
+counter.wait_finished()
+counter.wait_feature("running_totals")
+print(counter.command("running_totals.totals"))
+```
+To give your own feature remote commands, fill in `COMMANDS` and `SETTINGS` in the `remote_commands.py` file in its folder.
 
 ## Settings
 

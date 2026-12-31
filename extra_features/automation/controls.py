@@ -39,8 +39,10 @@ CHANGE_WHILE_RUNNING = {"graph_type","timing_pair"}
 
 #Gets current val of any widget
 def get_control(window,name):
+    if name in window.feature_controls: #a feature's setting: (get, set)
+        return window.feature_controls[name][0]()
     if name not in CONTROLS:
-        raise ValueError(f"Unknown setting '{name}'. Settings: {', '.join(CONTROLS)}")
+        raise ValueError(f"Unknown setting '{name}'. Settings: {', '.join([*CONTROLS, *window.feature_controls])}")
     widget_name, kind = CONTROLS[name]
     if kind == "groups":
         return list(window.selected_groups)
@@ -57,8 +59,11 @@ def get_control(window,name):
 
 #Changes window setting, raises ValueError + reason if val not allowed
 def set_control(window, name, value):
+    if name in window.feature_controls:
+        window.feature_controls[name][1](value)
+        return
     if name not in CONTROLS:
-        raise ValueError(f"Unknown setting '{name}'. Settings: {', '.join(CONTROLS)}")
+        raise ValueError(f"Unknown setting '{name}'. Settings: {', '.join([*CONTROLS, *window.feature_controls])}")
     widget_name, kind = CONTROLS[name]
     widget = getattr(window.ui, widget_name) if widget_name else None
 

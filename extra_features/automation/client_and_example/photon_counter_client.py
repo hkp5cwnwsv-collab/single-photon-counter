@@ -107,7 +107,23 @@ class PhotonCounter:
     def histogram(self):
         """Arrival time histogram of the last run: {"pair", "dt_ns", "counts"}."""
         return self.command("histogram")
+    
+    #extra features. Their own commands go through command()
+    def features(self):
+        """The extra features in this version of the app: {"features": {name: {"title", "on", "last_file"}}, "problems"}."""
+        return self.command("features")
 
+    def feature_on(self,name):
+        """Turn an extra feature on, which adds its commands and settings."""
+        return self.command(f"feature_on {name}")
+
+    def feature_off(self,name):
+        return self.command(f"feature_off {name}")
+
+    def wait_feature(self,name):
+        """Wait until a feature has used all the data it was given. Returns the last file it saved."""
+        return self.command(f"wait_feature {name}")["last_file"]
+    
     def help(self):
         return self.command("help")
 

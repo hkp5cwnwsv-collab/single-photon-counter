@@ -29,6 +29,10 @@ class RemoteMixin:
         self.remote_trusted = set() #programs that send right token
         self.remote_waiting_finish = [] #prog wait for measurement end
         self.remote_waiting_run = [] #prog wait for run end
+        self.feature_commands = {} #commands added by features, such as {"fourier.analyze": function}
+        self.feature_controls = {} #settings added by features, such as {"fourier.window": (get, set)}
+        self.feature_files = {} #last files each feature saved
+        self.remote_waiting_feature = [] ##(prog, feature name): prog waits until the feature has used all its data
         if not config.REMOTE_ENABLED:
             return
         server = QTcpServer(self)
@@ -47,6 +51,11 @@ class RemoteMixin:
         label.setToolTip("Other programs on this computer can control the app through this port.\nSee automation/README.md.")
         label.setStyleSheet("color: #666666; padding: 2px 8px;")
         self.statusBar().addPermanentWidget(label)
+        hub = getattr(self, "hub", None) #None if command does not work
+        if hub is not None:
+            hub.feature_changed.connect(self.on_remote_feature_changed)
+            hub.caught_up.connect(self.on_remote_feature_caught_up)
+            hub.file_saved.connect(self.feature_files.__setitem__) #same as feature_files[name] = path
 
     #makes a new rand token and saves it where only this user's programs can read it
     def make_remote_token(self):
@@ -56,7 +65,49 @@ class RemoteMixin:
         with os.fdopen(file, "w") as f:
             f.write(token)
         return token
-    
+
+    #adds one feature's commands and settings, call it when the feature is turned on
+    #commands: {"analyze": function(client, rest)}   settings: {"window": (get(), set(value))}
+    def add_remote_feature(self, feature, commands=None, settings=None):
+        self.remove_remote_feature(feature) #turning feature on twice is fine
+        for name, function in (commands or {}).items():
+            self.feature_commands[f"{feature}.{name}".lower()] = function
+        for name, get_and_set in (settings or {}).items():
+            self.feature_controls[f"{feature}.{name}"] = get_and_set
+
+    #takes them away again, call it when feature is turned off
+    def remove_remote_feature(self, feature):
+        for names in (self.feature_commands, self.feature_controls):
+            for name in [n for n in names if n.lower().startswith(f"{feature}.".lower())]:
+                del names[name]
+
+    #the hub turned a feature on or off (also after crash), so its commands appear/disappear
+    def on_remote_feature_changed(self, name):
+        if self.hub.is_on(name):
+            self.add_remote_feature(name, self.hub.remote_commands(name), self.hub.remote_settings(name))
+            return
+        self.remove_remote_feature(name)
+        self.answer_waiting_feature(name, {"ok": False, "error": f"{name} was turned off. {self.hub.problems.get(name, '')}".strip()})
+
+    #the hub says a feature has used all the data it was given
+    def on_remote_feature_caught_up(self,name):
+        self.answer_waiting_feature(name, {"ok": True, "feature":name, "last_file": self.feature_files.get(name)})
+
+    #replies to every prog waiting for this feature
+    def answer_waiting_feature(self, name, reply):
+        waiting, self.remote_waiting_feature = self.remote_waiting_feature, []
+        for client, wanted in waiting:
+            if wanted == name:
+                self.remote_reply(client, reply)
+            else:
+                self.remote_waiting_feature.append((client,wanted))
+
+    #the hub, or an error if this version of the app doesn't have one
+    def remote_hub(self):
+        if getattr(self, "hub", None) is None:
+            raise RemoteError("This version of the app has no extra features.")
+        return self.hub
+
     #Stop listening and disconnect all prog, called on window close
     def stop_remote(self):
         if self.remote_server is not None:
@@ -80,6 +131,7 @@ class RemoteMixin:
         for waiting in (self.remote_waiting_finish, self.remote_waiting_run):
             if client in waiting:
                 waiting.remove(client)
+        self.remote_waiting_feature = [(c, name) for c, name in self.remote_waiting_feature if c is not client]
         client.deleteLater()
 
     #text arrived, run every complete line as command
@@ -115,7 +167,7 @@ class RemoteMixin:
     #runs one command and returns reply. "word rest of line" runs method remote_cmd_word(rest)
     def run_remote_command(self, client, text):
         word, _, rest = text.partition(" ")
-        method = getattr(self, "remote_cmd_" + word.lower(), None)
+        method = getattr(self, "remote_cmd_" + word.lower(), None) or self.feature_commands.get(word.lower())
         if method is None:
             return {"ok": False, "error": f"Unknown command '{word}'. Send help for the list of commands."}
         self.remote_quiet = True #problem goes back to program not pop up
@@ -183,7 +235,8 @@ class RemoteMixin:
     def remote_cmd_help(self, client, rest):
         """help: lists the commands"""
         commands = [getattr(self, name).__doc__.strip() for name in sorted(dir(self)) if name.startswith("remote_cmd_")]
-        return {"commands": commands, "settings": list(CONTROLS)}
+        commands += [name.partition(".")[0] + "." + (function.__doc__ or name.partition(".")[2]).strip() for name, function in sorted(self.feature_commands.items())]
+        return {"commands": commands, "settings": [*CONTROLS, *self.feature_controls]}
 
     def remote_cmd_ping(self, client,rest):
         """ping: checks the connection (replies with pong)"""
@@ -193,7 +246,7 @@ class RemoteMixin:
         """get [name]: one setting's value, or every setting if no name is given"""
         if rest:
             return{"name": rest, "value": get_control(self, rest)}
-        return {"settings": {name: get_control(self, name) for name in CONTROLS}}
+        return {"settings": {name: get_control(self, name) for name in [*CONTROLS, *self.feature_controls]}}
 
     def remote_cmd_set(self,client, rest):
         """set name value: changes a setting, e.g. set a_hwp_angle 22.5, set groups bell, set save_coincidences true """
@@ -204,7 +257,7 @@ class RemoteMixin:
             value = json.loads(value_text) #numbers, true/false, "text", ["lists"]
         except ValueError:
             value = value_text.strip() #plain words such as NIM or bell
-        if self.running and name not in CHANGE_WHILE_RUNNING:
+        if self.running and name in CONTROLS and name not in CHANGE_WHILE_RUNNING: #a feature's set() decides for itself
             raise RemoteError (f"{name} can't change during a measurement. Send wait_finished or stop first.") 
         set_control(self, name, value)
         return {"name": name, "value": get_control(self, name)}
@@ -261,6 +314,36 @@ class RemoteMixin:
         centers = (h["edges"][:-1] + 1).tolist()
         return {"pair": self.timing_pair, "dt_ns": centers, "counts": [int(c) for c in h["counts"]]}
 
+    def remote_cmd_features(self, client, rest):
+        """features: the extra features in this version of the app, whether each is on, and anything that went wrong"""
+        hub = self.remote_hub()
+        return {"features": {name: {"title": feature.title, "on": hub.is_on(name), "last_file": self.feature_files.get(name)}
+                             for name, feature in hub.features.items()}, "problems": dict(hub.problems)}
+
+    def remote_cmd_feature_on(self, client, rest):
+        """feature_on name: turns an extra feature on, which adds its commands and settings"""
+        hub, name = self.remote_hub(), rest.lower()
+        if not hub.turn_on(name):
+            raise RemoteError(hub.problems[name])
+        return {"feature": name, "on": True}
+
+    def remote_cmd_feature_off(self, client, rest):
+        """feature_off name: turns an extra feature off"""
+        hub, name = self.remote_hub(), rest.lower()
+        if name not in hub.features:
+            raise RemoteError(f"There is no feature called '{rest}'. Send features for the list.")
+        hub.turn_off(name)
+        return {"feature": name, "on": False}
+
+    def remote_cmd_wait_feature(self, client, rest):
+        """wait_feature name: replies when a feature has used all the data it was given, with the last file it saved"""
+        hub, name = self.remote_hub(), rest.lower()
+        if not hub.is_on(name):
+            raise RemoteError(f"'{rest}' isn't on. Send feature_on {rest} first.")
+        self.remote_waiting_feature.append((client, name))
+        hub.tell_when_caught_up(name)
+        return WAIT
+    
     def remote_cmd_quit(self, client, rest):
         """quit: closes the app (after the current run, if one is running)"""
         QTimer.singleShot(100, self.close) #after this reply has been sent

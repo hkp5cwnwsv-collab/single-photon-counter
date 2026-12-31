@@ -42,7 +42,7 @@ class FeatureWorker:
             if job is STOP or self.cancelled:
                 return
             method, data =job
-            self.job_started = time.monotonic
+            self.job_started = time.monotonic()
             try:
                 result = method(data)
             except Exception as e:

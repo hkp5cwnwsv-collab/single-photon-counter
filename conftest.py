@@ -39,7 +39,7 @@ def window(qtbot, popups):
     yield w #test runs, then below cleans up after
     w.stop()
     qtbot.waitUntil(lambda: not w.running, timeout=10000)
-    w.close
+    w.close()
     w.deleteLater()
 
 #measure() presses Start and waits for measurement to end, measure("NextMeasurementPushButton") presses measurement

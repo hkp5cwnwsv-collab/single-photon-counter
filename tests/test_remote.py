@@ -20,7 +20,7 @@ def test_every_setting_can_be_changed(send,name,value):
     assert send(f"get {name}")["value"] == value
 
 @pytest.mark.parametrize("command", ["set runs 0", "set runs 1.5", "set groups nope", "set nothing 3", "max silly", "last_counts", "wait_run"])
-def text_bad_commands_get_an_error(send,command):
+def test_bad_commands_get_an_error(send,command):
     reply = send(command)
     assert not reply["ok"]
     assert "Error:" not in reply["error"] #error means bug, refusal means code works
