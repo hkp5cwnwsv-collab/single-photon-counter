@@ -7,6 +7,9 @@ import time
 from PySide6.QtCore import QTimer, Qt
 from PySide6.QtWidgets import QLabel, QMainWindow, QMessageBox, QTableWidgetItem
 
+from feature_hub.feature import MeasurementInfo, RunData, Timestamps
+from feature_hub.hub import FeatureHub
+from feature_hub.watermark import set_watermark
 from single_photon import config
 from single_photon.export import average_counts, new_file_path, save_counts_row
 from single_photon.hardware import AcquisitionThread, TimestampUnit
@@ -79,6 +82,7 @@ class MainWindow(PlotsMixin, ReadoutsMixin, RemoteMixin, QMainWindow):
         self.timing_plot = self.ui.plotWidget
         for plot in (self.coinc_plot, self.singles_plot, self.timing_plot):
             self.setup_plot(plot)
+            set_watermark(plot, config.DEMO_MODE)
         self.timing_plot.setToolTip(TIMING_PLOT_TOOLTIP)
         self.build_readouts()
         self.build_progress_bar()
@@ -98,6 +102,12 @@ class MainWindow(PlotsMixin, ReadoutsMixin, RemoteMixin, QMainWindow):
             peter_label = QLabel("Made by Peter Krosniak")
             peter_label.setStyleSheet("color: #191919; background: #f3f5f8; border-radius: 4px; padding: 2px 8px; font-weight: 600;")
             self.statusBar().addPermanentWidget(peter_label)
+
+        #Features hub: everything the extra features need goes through here
+        self.hub = FeatureHub(lambda: config.Save_Folder, self)
+        self.hub.feature_failed.connect(self.on_feature_failed, Qt.ConnectionType.QueuedConnection) #Queued: wait until the window is ready before showing a pop-up
+        self.hub.demo_data_changed.connect(self.on_demo_data_changed)
+        self.hub.load(config.FEATURES)
 
         self.G2_Setup() #starts with g(2) groups pre-selected 
         self.statusBar().showMessage("Ready")
@@ -197,6 +207,7 @@ class MainWindow(PlotsMixin, ReadoutsMixin, RemoteMixin, QMainWindow):
         self.acquisition.run_finished.connect(self.on_run_finished)
         self.acquisition.failed.connect(self.on_failed)
         self.acquisition.finished.connect(self.on_acquisition_finished)
+        self.hub.measurement_started(MeasurementInfo(self.measurement_number, new_file, settings, demo=config.DEMO_MODE))
         self.acquisition.start()
         self.progress_timer.start()
 
@@ -241,6 +252,8 @@ class MainWindow(PlotsMixin, ReadoutsMixin, RemoteMixin, QMainWindow):
                 self.error_message = f"Could not save to the CSV file: {e}"
                 self.stop()
         self.redraw_plots()
+        self.hub.run_finished(RunData(self.measurement_number, run_number, s["seconds"], s["window"], result["singles"], result["coincidences"],
+                                      s, demo=config.DEMO_MODE, timestamps=Timestamps(times, patterns, s["channel_of"])))
         self.remote_run_ended(run_number) 
 
     #message about failed run
@@ -264,6 +277,8 @@ class MainWindow(PlotsMixin, ReadoutsMixin, RemoteMixin, QMainWindow):
             if s["angles"]:
                 message += "  For new angles, change them and press Next Measurement."
         self.end_measurement(message)
+        self.hub.measurement_ended(MeasurementInfo(self.measurement_number, self.measurement_number == 1, s, demo=config.DEMO_MODE,
+                                                   runs_done=self.run_number, error=self.error_message))
         self.remote_measurement_ended()
         if self.error_message:
             self.show_problem(self.error_message)
@@ -282,6 +297,15 @@ class MainWindow(PlotsMixin, ReadoutsMixin, RemoteMixin, QMainWindow):
                 message = "Stopped: could not save to file"
         self.finish(message)
 
+    #a feature crashed or got stuck, and the hub has already turned it off
+    def on_feature_failed(self, name, message):
+        title = self.hub.features[name].title if name in self.hub.features else name
+        self.show_problem(f"{title} was turned off. Counting is not affected.\n\n{message}")
+
+    #the fake data to use from the next run on
+    def on_demo_data_changed(self, make_data):
+        self.unit.demo_source = make_data
+    
     #Updates UI and gives control back to user
     def finish(self, message):
         self.running = False
@@ -307,6 +331,7 @@ class MainWindow(PlotsMixin, ReadoutsMixin, RemoteMixin, QMainWindow):
             event.ignore()
             return
         self.stop_remote()
+        self.hub.close()
         self.unit.disconnect()
         event.accept()
 

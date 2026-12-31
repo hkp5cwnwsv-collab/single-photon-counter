@@ -28,6 +28,11 @@ MUTED = "#666666" #axis, tick marks, boarders color
 DEMO_MODE = True #True = make up data instead of using the timestamp unit. Set to False for real measurements!
 
 #------------------------------------------------------------
+#Extra features (folder names in extra_features). A feature that isn't listed here doesn't exist as far as the app is concerned
+#------------------------------------------------------------
+FEATURES = ["running_totals"] #[] = only the core app: counts and coincidences
+
+#------------------------------------------------------------
 #Remote control (lets other programs on this computer run the app; see remote.py and automation/README.md)
 #------------------------------------------------------------
 REMOTE_ENABLED = False #True = let scripts control the app. Leave False when not using scripts

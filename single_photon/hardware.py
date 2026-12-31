@@ -18,11 +18,13 @@ class TimestampUnit:
     def __init__(self):
         self.device = None
         self.level = None
+        self.demo_source = None #a feature's fake data, chosen through the hub. None = the usual fake data
     #Time tagger collects data
     def collect(self, seconds, level):
         if config.DEMO_MODE: #made-up data instead of the timestamp unit
             time.sleep(seconds) #wait like a real collection, so the progress bar and Stop behave normally
-            return fake_timestamps(seconds)
+            make_data = self.demo_source or fake_timestamps
+            return make_data(seconds)
 
         if self.device is None:
             from S15lib.instruments import TimestampTDC1
