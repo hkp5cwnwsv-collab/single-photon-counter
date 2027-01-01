@@ -37,7 +37,7 @@ if DARK_MODE:
 #------------------------------------------------------------
 #Demo Mode (synthetic data, for testing without the timestamp unit; the fake data settings are in demo.py)
 #------------------------------------------------------------
-DEMO_MODE = True #True = make up data instead of using the timestamp unit. Set to False for real measurements!
+DEMO_MODE = False #True = make up data instead of using the timestamp unit. Set to False for real measurements!
 
 #------------------------------------------------------------
 #Extra features (folder names in extra_features). A feature that isn't listed here doesn't exist as far as the app is concerned

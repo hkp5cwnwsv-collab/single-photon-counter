@@ -1,17 +1,24 @@
+altgraph==0.17.5
 colorama==0.4.6
 ConfigArgParse==1.10.2
 contourpy==1.4.0
 cycler==0.12.1
 fonttools==4.69.1
 fpfind==3.3.6
+iniconfig==2.3.1
 kiwisolver==1.5.1
 llvmlite==0.50.0
+macholib==1.16.4
 matplotlib==3.11.2
 numba==0.68.1
 numpy==2.5.5
 packaging==26.4
 pillow==13.0.0
+pluggy==1.7.0
 psutil==7.2.2
+Pygments==2.21.1
+pyinstaller==6.22.3
+pyinstaller-hooks-contrib==2026.11
 pyparsing==3.3.4
 pyqtgraph==0.14.0
 pyserial==3.5
@@ -20,11 +27,14 @@ PySide6_Addons==6.12.1
 PySide6_Essentials==6.12.1
 PySide6_Pdf==6.12.1.140
 PySide6_WebEngine==6.12.1.140
+pytest==9.2.0
+pytest-qt==4.5.0
 python-dateutil==4.0.0
 # pyS15: exact version tested on Mac; Windows uses the no_compile version (no C compiler needed)
 S15lib @ git+https://github.com/s-fifteen-instruments/pyS15.git@ba5faee92c191ebc4eca52a35f1102423415b22e ; sys_platform != "win32"
 S15lib @ git+https://github.com/s-fifteen-instruments/pyS15.git@no_compile ; sys_platform == "win32"
 scipy==1.18.1
+setuptools==84.2.1
 shiboken6==6.12.1
 tqdm==4.70.2
 typing_extensions==4.16.0

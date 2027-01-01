@@ -344,13 +344,14 @@ class Ui_MainWindow(object):
         self.DetectorPannel.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.gridLayout_3 = QGridLayout(self.DetectorPannel)
         self.gridLayout_3.setObjectName(u"gridLayout_3")
-        self.BLabel = QLabel(self.DetectorPannel)
-        self.BLabel.setObjectName(u"BLabel")
+        self.ALabel = QLabel(self.DetectorPannel)
+        self.ALabel.setObjectName(u"ALabel")
         font1 = QFont()
         font1.setPointSize(20)
-        self.BLabel.setFont(font1)
+        font1.setBold(False)
+        self.ALabel.setFont(font1)
 
-        self.gridLayout_3.addWidget(self.BLabel, 1, 0, 1, 1)
+        self.gridLayout_3.addWidget(self.ALabel, 0, 0, 1, 1)
 
         self.AComboBox = QComboBox(self.DetectorPannel)
         self.AComboBox.addItem("")
@@ -361,14 +362,28 @@ class Ui_MainWindow(object):
 
         self.gridLayout_3.addWidget(self.AComboBox, 0, 1, 1, 1)
 
-        self.ALabel = QLabel(self.DetectorPannel)
-        self.ALabel.setObjectName(u"ALabel")
+        self.APrimeLabel = QLabel(self.DetectorPannel)
+        self.APrimeLabel.setObjectName(u"APrimeLabel")
+        self.APrimeLabel.setFont(font1)
+
+        self.gridLayout_3.addWidget(self.APrimeLabel, 0, 2, 1, 1)
+
+        self.APrimeComboBox = QComboBox(self.DetectorPannel)
+        self.APrimeComboBox.addItem("")
+        self.APrimeComboBox.addItem("")
+        self.APrimeComboBox.addItem("")
+        self.APrimeComboBox.addItem("")
+        self.APrimeComboBox.setObjectName(u"APrimeComboBox")
+
+        self.gridLayout_3.addWidget(self.APrimeComboBox, 0, 3, 1, 1)
+
+        self.BLabel = QLabel(self.DetectorPannel)
+        self.BLabel.setObjectName(u"BLabel")
         font2 = QFont()
         font2.setPointSize(20)
-        font2.setBold(False)
-        self.ALabel.setFont(font2)
+        self.BLabel.setFont(font2)
 
-        self.gridLayout_3.addWidget(self.ALabel, 0, 0, 1, 1)
+        self.gridLayout_3.addWidget(self.BLabel, 1, 0, 1, 1)
 
         self.BComboBox = QComboBox(self.DetectorPannel)
         self.BComboBox.addItem("")
@@ -379,11 +394,11 @@ class Ui_MainWindow(object):
 
         self.gridLayout_3.addWidget(self.BComboBox, 1, 1, 1, 1)
 
-        self.APrimeLabel = QLabel(self.DetectorPannel)
-        self.APrimeLabel.setObjectName(u"APrimeLabel")
-        self.APrimeLabel.setFont(font2)
+        self.BPrimeLabel = QLabel(self.DetectorPannel)
+        self.BPrimeLabel.setObjectName(u"BPrimeLabel")
+        self.BPrimeLabel.setFont(font2)
 
-        self.gridLayout_3.addWidget(self.APrimeLabel, 2, 0, 1, 1)
+        self.gridLayout_3.addWidget(self.BPrimeLabel, 1, 2, 1, 1)
 
         self.BPrimeComboBox = QComboBox(self.DetectorPannel)
         self.BPrimeComboBox.addItem("")
@@ -393,22 +408,7 @@ class Ui_MainWindow(object):
         self.BPrimeComboBox.setObjectName(u"BPrimeComboBox")
         self.BPrimeComboBox.setBaseSize(QSize(0, 0))
 
-        self.gridLayout_3.addWidget(self.BPrimeComboBox, 3, 1, 1, 1)
-
-        self.BPrimeLabel = QLabel(self.DetectorPannel)
-        self.BPrimeLabel.setObjectName(u"BPrimeLabel")
-        self.BPrimeLabel.setFont(font1)
-
-        self.gridLayout_3.addWidget(self.BPrimeLabel, 3, 0, 1, 1)
-
-        self.APrimeComboBox = QComboBox(self.DetectorPannel)
-        self.APrimeComboBox.addItem("")
-        self.APrimeComboBox.addItem("")
-        self.APrimeComboBox.addItem("")
-        self.APrimeComboBox.addItem("")
-        self.APrimeComboBox.setObjectName(u"APrimeComboBox")
-
-        self.gridLayout_3.addWidget(self.APrimeComboBox, 2, 1, 1, 1)
+        self.gridLayout_3.addWidget(self.BPrimeComboBox, 1, 3, 1, 1)
 
 
         self.verticalLayout_3.addWidget(self.DetectorPannel)
@@ -666,9 +666,9 @@ class Ui_MainWindow(object):
         self.QuitAction.triggered.connect(MainWindow.close)
         self.AlignmentViewAction.toggled.connect(self.AlignmentDock.setVisible)
 
+        self.APrimeComboBox.setCurrentIndex(2)
         self.BComboBox.setCurrentIndex(1)
         self.BPrimeComboBox.setCurrentIndex(3)
-        self.APrimeComboBox.setCurrentIndex(2)
 
 
         QMetaObject.connectSlotsByName(MainWindow)
@@ -765,29 +765,29 @@ class Ui_MainWindow(object):
         self.AverageRunsCheckBox.setText(QCoreApplication.translate("MainWindow", u"CSV Run Averaging", None))
         self.RawDataCheckBox.setText(QCoreApplication.translate("MainWindow", u"Save Raw Data to CSV", None))
         self.DetectorPannel.setTitle(QCoreApplication.translate("MainWindow", u"Detector Channels", None))
-        self.BLabel.setText(QCoreApplication.translate("MainWindow", u"B", None))
+        self.ALabel.setText(QCoreApplication.translate("MainWindow", u"A", None))
         self.AComboBox.setItemText(0, QCoreApplication.translate("MainWindow", u"1", None))
         self.AComboBox.setItemText(1, QCoreApplication.translate("MainWindow", u"2", None))
         self.AComboBox.setItemText(2, QCoreApplication.translate("MainWindow", u"3", None))
         self.AComboBox.setItemText(3, QCoreApplication.translate("MainWindow", u"4", None))
 
-        self.ALabel.setText(QCoreApplication.translate("MainWindow", u"A", None))
+        self.APrimeLabel.setText(QCoreApplication.translate("MainWindow", u"A'", None))
+        self.APrimeComboBox.setItemText(0, QCoreApplication.translate("MainWindow", u"1", None))
+        self.APrimeComboBox.setItemText(1, QCoreApplication.translate("MainWindow", u"2", None))
+        self.APrimeComboBox.setItemText(2, QCoreApplication.translate("MainWindow", u"3", None))
+        self.APrimeComboBox.setItemText(3, QCoreApplication.translate("MainWindow", u"4", None))
+
+        self.BLabel.setText(QCoreApplication.translate("MainWindow", u"B", None))
         self.BComboBox.setItemText(0, QCoreApplication.translate("MainWindow", u"1", None))
         self.BComboBox.setItemText(1, QCoreApplication.translate("MainWindow", u"2", None))
         self.BComboBox.setItemText(2, QCoreApplication.translate("MainWindow", u"3", None))
         self.BComboBox.setItemText(3, QCoreApplication.translate("MainWindow", u"4", None))
 
-        self.APrimeLabel.setText(QCoreApplication.translate("MainWindow", u"A'", None))
+        self.BPrimeLabel.setText(QCoreApplication.translate("MainWindow", u"B'", None))
         self.BPrimeComboBox.setItemText(0, QCoreApplication.translate("MainWindow", u"1", None))
         self.BPrimeComboBox.setItemText(1, QCoreApplication.translate("MainWindow", u"2", None))
         self.BPrimeComboBox.setItemText(2, QCoreApplication.translate("MainWindow", u"3", None))
         self.BPrimeComboBox.setItemText(3, QCoreApplication.translate("MainWindow", u"4", None))
-
-        self.BPrimeLabel.setText(QCoreApplication.translate("MainWindow", u"B'", None))
-        self.APrimeComboBox.setItemText(0, QCoreApplication.translate("MainWindow", u"1", None))
-        self.APrimeComboBox.setItemText(1, QCoreApplication.translate("MainWindow", u"2", None))
-        self.APrimeComboBox.setItemText(2, QCoreApplication.translate("MainWindow", u"3", None))
-        self.APrimeComboBox.setItemText(3, QCoreApplication.translate("MainWindow", u"4", None))
 
         self.AHalfWaveLabel.setText(QCoreApplication.translate("MainWindow", u"A half-wave plate (deg)", None))
         self.BHalfWaveLabel.setText(QCoreApplication.translate("MainWindow", u"B half-wave plate (deg)", None))

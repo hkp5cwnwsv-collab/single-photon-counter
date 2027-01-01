@@ -7,7 +7,7 @@ charts of the counts, and an arrival-time histogram, and saves results to CSV.
 
 Author:     Peter Krosniak (https://github.com/hkp5cwnwsv-collab)
 Created:    December 2026
-Version:    1.0.0
+Version:    1.1.0
 
 Requirements:
     Python 3.15, PySide6 6.12, pyqtgraph, numpy, pyS15 (S15lib)
