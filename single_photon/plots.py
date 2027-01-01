@@ -10,7 +10,7 @@ from single_photon.analysis import analyze, timing_histogram
 from single_photon import config
 from single_photon.tooltips import PLOT_TOOLTIP
 
-pg.setConfigOptions(antialias=True, background="w", foreground=config.MUTED) #changes global default plot style to have uniform plots
+pg.setConfigOptions(antialias=True, background=config.PLOT_BACKGROUND, foreground=config.MUTED) #changes global default plot style to have uniform plots
 
 #------------------------------------------------------------
 #Plots (part of the main window; MainWindow inherits these methods)
@@ -18,7 +18,7 @@ pg.setConfigOptions(antialias=True, background="w", foreground=config.MUTED) #ch
 class PlotsMixin:
     #Sets up plot, plot is static, only displayed data changes
     def setup_plot(self,plot): 
-        plot.setBackground("w")
+        plot.setBackground(config.PLOT_BACKGROUND)
         plot.setMouseEnabled(x=False, y=True) #scroll or drag on a plot to rescale its y axis (x stays fixed)
         plot.setLimits(yMin=0) #counts can't be negative, so never scroll below 0
         plot.manual_y = False #becomes True once the user rescales this plot, so new data doesn't undo it
@@ -32,8 +32,8 @@ class PlotsMixin:
         for side in ("left", "bottom"):
             axis = plot.getAxis(side)
             axis.setTextPen(config.MUTED)
-            axis.setPen(pg.mkPen("#d0d0d0"))
-        plot.addLegend(offset=(12, 4), labelTextColor=config.INK, brush=pg.mkBrush(255, 255, 255, 235))
+            axis.setPen(pg.mkPen(config.PLOT_LINES))
+        plot.addLegend(offset=(12, 4), labelTextColor=config.INK, brush=pg.mkBrush(config.PLOT_BACKGROUND))
 
     #draws the labels on the plots
     def start_plot(self, plot, title, x_label, y_label): 
@@ -115,7 +115,7 @@ class PlotsMixin:
             color = config.LINE_COLORS[i] #color stays tied to the group's position, matching its readout tile
             line = plot.plot(x, y, name=name, pen=pg.mkPen(color, width=2), connect="finite",
                       symbol=None if many else "o", symbolSize=8, symbolBrush=color, 
-                      symbolPen=pg.mkPen("w", width=1.5))
+                      symbolPen=pg.mkPen(config.PLOT_BACKGROUND, width=1.5))
             self.watch_legend(plot, line, name) #remember hidden lines across runs, like the bars
         for i in range(1, len(self.history)):
             if self.history[i]["measurement"] != self.history[i - 1]["measurement"]:

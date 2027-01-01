@@ -17,7 +17,7 @@ from single_photon.plots import PlotsMixin
 from single_photon.readouts import ReadoutsMixin
 from extra_features.automation.remote import RemoteMixin
 from single_photon.tooltips import TIMING_PLOT_TOOLTIP, TOOLTIPS
-from ui_windows.ui_singlephoton import Ui_MainWindow #in the main folder, made from SinglePhoton.ui
+from ui_windows.ui_singlephoton_docks import Ui_MainWindow #in the main folder, made from singlephoton_docks.ui
 
 #------------------------------------------------------------
 #Main UI Class 
@@ -28,6 +28,7 @@ class MainWindow(PlotsMixin, ReadoutsMixin, RemoteMixin, QMainWindow):
         super().__init__()
         self.ui = Ui_MainWindow()
         self.ui.setupUi(self)
+        self.ui.AlignmentDock.hide() #hides the alignment tab until turned on from menu
         self.setWindowTitle("Single Photon Counter")
 
         self.unit = TimestampUnit()
@@ -100,7 +101,7 @@ class MainWindow(PlotsMixin, ReadoutsMixin, RemoteMixin, QMainWindow):
         #Creator tag
         if not config.DEMO_MODE:
             peter_label = QLabel("Made by Peter Krosniak")
-            peter_label.setStyleSheet("color: #191919; background: #f3f5f8; border-radius: 4px; padding: 2px 8px; font-weight: 600;")
+            peter_label.setStyleSheet(f"color: {config.INK}; background: {config.PLOT_BACKGROUND}; border-radius: 4px; padding: 2px 8px; font-weight: 600;")
             self.statusBar().addPermanentWidget(peter_label)
 
         #Features hub: everything the extra features need goes through here
@@ -318,7 +319,7 @@ class MainWindow(PlotsMixin, ReadoutsMixin, RemoteMixin, QMainWindow):
         for widget in (self.ui.ParametersPannel, self.ui.AComboBox, self.ui.BComboBox, self.ui.APrimeComboBox,
                        self.ui.BPrimeComboBox, self.ui.CoincidenceGroupsPannel, self.ui.BellPannel,
                        self.ui.RepeatContinouslyCheckBox, self.ui.CoincidencesCheckBox, self.ui.RawDataCheckBox,
-                       self.ui.StartPushButton):
+                       self.ui.StartPushButton, self.ui.NextMeasurementPushButton, self.ui.AverageRunsCheckBox):
             widget.setEnabled(not locked)
         self.ui.StopPushButton.setEnabled(locked) 
 

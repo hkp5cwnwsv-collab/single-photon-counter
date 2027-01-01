@@ -22,6 +22,18 @@ LINE_COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17",
 INK = "#191919" #title and value label color
 MUTED = "#666666" #axis, tick marks, boarders color
 
+PLOT_BACKGROUND = "#ffffff" #plots and readout tiles
+PLOT_LINES = "#d0d0d0" #axis lines
+CARD_BORDER = "#dde2e8" #outline of the readout tiles, and the empty part of the progress bar
+
+DARK_MODE = True #True = dark window and plots, for a dark lab or tired eyes (needs theme_studio.py)
+if DARK_MODE:
+    INK = "#e6eaf0"
+    MUTED = "#a3aebb"
+    PLOT_BACKGROUND = "#1d232b"
+    PLOT_LINES = "#4b5665"
+    CARD_BORDER = "#333c48"
+
 #------------------------------------------------------------
 #Demo Mode (synthetic data, for testing without the timestamp unit; the fake data settings are in demo.py)
 #------------------------------------------------------------

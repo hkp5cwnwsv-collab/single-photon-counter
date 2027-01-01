@@ -75,15 +75,16 @@ import sys
 
 from PySide6.QtWidgets import QApplication
 
-from theme import apply_theme #applies custom build theme, remove apply_theme(app) to go to default
+from theme_studio import apply_theme #applies custom build themes, remove apply_theme(app) to go to default
 from single_photon.main_window import MainWindow
+from single_photon import config
 
 #------------------------------------------------------------
 #We gotta start the code somehow, and end it too
 #------------------------------------------------------------
 if __name__ == "__main__":
     app = QApplication(sys.argv)
-    apply_theme(app)
+    apply_theme(app, dark=config.DARK_MODE)
     window = MainWindow()
     if sys.platform == "darwin":   #macOS: full screen
         window.showFullScreen()

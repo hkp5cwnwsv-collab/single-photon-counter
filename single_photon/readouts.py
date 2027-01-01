@@ -13,13 +13,13 @@ from single_photon import config
 #Their characteristics are not in theme.py since if that file is removed they would be incorrect 
 
 TILE_STYLE = f"""
-QFrame#ReadoutTile {{ background: white; border: 1px solid #dde2e8; border-radius: 10px; }}
+QFrame#ReadoutTile {{ background: {config.PLOT_BACKGROUND}; border: 1px solid {config.CARD_BORDER}; border-radius: 10px; }}
 QLabel#TileName {{ color: {config.MUTED}; font-size: 13px; font-weight: 600; background: transparent; border: none; }}
 QLabel#TileValue {{ color: {config.INK}; font-size: 26px; font-weight: 600; background: transparent; border: none; }}
 QLabel#TileUnit {{ color: {config.MUTED}; font-size: 11px; background: transparent; border: none; }}
 """ 
 PROGRESS_STYLE = f"""
-QProgressBar {{ background: #e3e7ec; border: none; border-radius: 4px; }}
+QProgressBar {{ background: {config.CARD_BORDER}; border: none; border-radius: 4px; }}
 QProgressBar::chunk {{ background: {config.BAR_COLOR}; border-radius: 4px; }}
 """
 #Makes a box with a count rate, gives it a label and color codes it
